@@ -58,10 +58,26 @@ try {
   t('modelo aceito = estrutura correta', inclui('Estrutura correta'), txt().slice(0, 180).replace(/\n/g, ' | '));
   t('mostra resposta modelo', inclui('Resposta modelo'));
   t('botão próximo existe', !!q('#nextBtn'));
+  var salvo = JSON.parse(localStorage.getItem('abntquest.v2'));
+  t('progresso gravado no localStorage', salvo && salvo.xp > 0, salvo ? 'xp=' + salvo.xp : 'vazio');
+  t('exercício gravado como concluído', !!(salvo && salvo.done.r01 && salvo.done.r01.pass));
+  t('XP do topo bate com o salvo', q('#xpTop').textContent === String(salvo.xp));
   q('#nextBtn').click();
   t('fechou a rodada no resultado', inclui('Resultado da rodada'), txt().slice(0, 120));
   q('#homeBtn').click();
   t('voltou para o início', !!q('.hero h1'));
+
+  /* --- retry de escrita atualiza o progresso --- */
+  t('abriu r02 para retry', ABNTQ.goto('r02') && !!q('#answer'));
+  q('#answer').value = 'LAKATOS, Eva Maria; MARCONI, Marina de Andrade. Fundamentos de metodologia científica. 5ª ed. São Paulo: Atlas, 2003.';
+  q('#checkBtn').click();
+  t('primeira tentativa errada', inclui('Vamos ajustar'));
+  q('#retryBtn').click();
+  q('#answer').value = 'LAKATOS, Eva Maria; MARCONI, Marina de Andrade. **Fundamentos de metodologia científica**. 5. ed. São Paulo: Atlas, 2003.';
+  q('#checkBtn').click();
+  t('retry passou na correção', inclui('Estrutura correta'));
+  t('retry atualizou o progresso salvo', !!(ABNTQ.store.done.r02 && ABNTQ.store.done.r02.pass));
+  q('#quitBtn').click();
 
   /* --- múltipla escolha --- */
   q('[data-start="teoria"]').click();
@@ -140,6 +156,18 @@ try {
   q('#themeBtn').click();
   t('tema alternou para escuro', document.documentElement.dataset.theme === 'dark');
   q('#themeBtn').click();
+
+  /* --- reiniciar progresso --- */
+  t('página de progresso tem botão reiniciar', !!q('#resetBtn'));
+  q('#nav [data-nav="home"]').click();
+  t('início mostra o botão reiniciar quando há progresso', !!q('#resetHome'));
+  window.confirm = function () { return true; };
+  q('#resetHome').click();
+  t('reiniciar zerou os pontos', ABNTQ.store.xp === 0);
+  t('reiniciar limpou os exercícios', Object.keys(ABNTQ.store.done).length === 0);
+  var zerado = JSON.parse(localStorage.getItem('abntquest.v2'));
+  t('reiniciar gravou o estado zerado', zerado.xp === 0 && Object.keys(zerado.done).length === 0);
+  t('reiniciar voltou ao início zerado', inclui('0/84') && !q('#resetHome'));
 } catch (e) {
   log.push('ERRO FATAL :: ' + e.message + ' :: ' + (e.stack || '').split('\n')[1]);
 }

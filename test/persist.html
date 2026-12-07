@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head><meta charset="utf-8"><title>Persistência</title><link rel="stylesheet" href="../css/styles.css"></head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="masthead-top">
+      <a class="brand" href="#">Caderno <em>ABNT</em></a>
+      <nav class="nav" id="nav">
+        <button data-nav="home" class="active">Início</button>
+        <button data-nav="play">Exercícios</button>
+        <button data-nav="guide">Guia</button>
+        <button data-nav="stats">Progresso</button>
+      </nav>
+      <div class="masthead-tools">
+        <span class="points"><b id="xpTop">0</b> pontos</span>
+        <button id="themeBtn" class="themeBtn">Tema escuro</button>
+      </div>
+    </div>
+  </div>
+</header>
+<main id="app" class="wrap"></main>
+<pre id="out" style="padding:20px;white-space:pre-wrap;font-size:14px"></pre>
+<script>
+  var check = location.search.indexOf('check=1') >= 0;
+  if (!check) {
+    localStorage.removeItem('abntquest.v2');
+    localStorage.removeItem('abntquest.v1');
+    sessionStorage.removeItem('__abnt_persist_log');
+  }
+</script>
+<script src="../js/data-guia.js"></script>
+<script src="../js/data-cit.js"></script>
+<script src="../js/data-ref.js"></script>
+<script src="../js/data-quiz.js"></script>
+<script src="../js/data-treino.js"></script>
+<script src="../js/data-extra.js"></script>
+<script src="../js/data.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/app.js"></script>
+<script>
+var log = [];
+function t(nome, cond, extra){ log.push((cond ? 'PASS' : 'FAIL') + ' :: ' + nome + (extra ? ' :: ' + extra : '')); }
+function q(s){ return document.querySelector(s); }
+function inclui(s){ return document.body.innerText.toLowerCase().indexOf(s.toLowerCase()) >= 0; }
+
+try {
+  if (!check) {
+    ABNTQ.goto('r01');
+    q('#answer').value = 'MEDEIROS, Martha. **Doidas e santas**. Porto Alegre: L&PM, 2008.';
+    q('#checkBtn').click();
+
+    var gravado = JSON.parse(localStorage.getItem('abntquest.v2'));
+    t('gravou pontos', gravado && gravado.xp > 0, gravado ? 'xp=' + gravado.xp : 'vazio');
+    t('gravou exercício concluído', !!(gravado && gravado.done.r01 && gravado.done.r01.pass));
+    t('gravou a nota do exercício', !!(gravado && gravado.done.r01 && gravado.done.r01.score === 100));
+
+    sessionStorage.setItem('__abnt_persist_log', JSON.stringify(log));
+    setTimeout(function(){ location.href = 'persist.html?check=1'; }, 120);
+  } else {
+    log = JSON.parse(sessionStorage.getItem('__abnt_persist_log') || '[]');
+    t('pontos voltaram depois do recarregamento', +q('#xpTop').textContent > 0, q('#xpTop').textContent);
+    t('exercício voltou como concluído', !!(ABNTQ.store.done.r01 && ABNTQ.store.done.r01.pass));
+    t('início contou o exercício', inclui('1/84'));
+  }
+} catch (e) {
+  log.push('ERRO FATAL :: ' + e.message + ' :: ' + (e.stack || '').split('\n')[1]);
+}
+
+if (check || log.some(function(l){ return l.indexOf('FAIL') === 0 || l.indexOf('ERRO') === 0; })) {
+  document.getElementById('out').textContent = 'TEST RESULTS\n' + log.join('\n') + '\nEND';
+  document.title = 'DONE';
+}
+</script>
+</body>
+</html>

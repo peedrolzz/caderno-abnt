@@ -12,7 +12,7 @@ Fiz para a minha namorada usar enquanto estudava o conteúdo descritivo da facul
 - Exercícios de escrever, múltipla escolha, ordenar blocos, completar pontuação e achar erros.
 - Prova rápida com 10 questões e cronômetro de 8 minutos.
 - Guia de consulta com 24 cartões.
-- Progresso salvo no navegador, com exportação e importação em JSON.
+- Progresso salvo no navegador, com reinício, exportação e importação em JSON.
 - Tema claro e escuro.
 
 ## Como usar
@@ -72,6 +72,7 @@ test/
   test.js
   variantes.js
   browser-test.html
+  persist.html
   preview.html
 ```
 

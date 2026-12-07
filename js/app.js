@@ -64,6 +64,9 @@
     var soma = ids.reduce(function (a, k) { return a + (store.done[k].score || 0); }, 0);
     return Math.round(soma / ids.length);
   }
+  function temProgresso() {
+    return store.xp > 0 || Object.keys(store.done).length > 0 || !!store.exam;
+  }
   function nivel() { return Math.floor(store.xp / 120) + 1; }
 
   var TIPOS = {
@@ -241,6 +244,10 @@
         '<div><span class="n">' + precisao() + '%</span><span class="l">precisão média</span>' +
           '<div class="note">média dos melhores resultados</div></div>' +
       '</div>' +
+      '<div class="save-note">' +
+        '<span>Progresso salvo automaticamente neste navegador.</span>' +
+        (temProgresso() ? '<button type="button" class="link-danger" id="resetHome">Reiniciar progresso</button>' : '') +
+      '</div>' +
 
       '<div class="section-head" style="margin-top:44px"><h2>Trilhas e modos</h2>' +
       '<span class="aside">' + total + ' exercícios · correção automática</span></div>' +
@@ -249,6 +256,8 @@
 
     document.getElementById('ctaPlay').onclick = function () { go('play'); };
     document.getElementById('ctaGuide').onclick = function () { go('guide'); };
+    var resetHome = document.getElementById('resetHome');
+    if (resetHome) resetHome.onclick = resetProgress;
     bindIndex();
   }
 
@@ -438,15 +447,9 @@
       if (game.firstTry) {
         reward(ch, res.pass, res.erros);
         game.firstTry = false;
-        mark(ch, res.pass, res.score, raw);
-      } else {
-        var old = game.results[game.i];
-        if (old) {
-          old.score = Math.max(old.score, res.score);
-          old.pass = old.pass || res.pass;
-          old.raw = raw;
-        }
       }
+      /* registra também as tentativas seguintes, para o progresso não ficar preso em “em revisão” */
+      mark(ch, res.pass, res.score, raw);
       renderTextFeedback(res, ch, ta);
     }
   }
@@ -1216,7 +1219,7 @@
         '<button type="button" class="btn small" id="exportBtn">Exportar progresso</button>' +
         '<button type="button" class="btn small" id="importBtn">Importar progresso</button>' +
         '<input type="file" id="importFile" class="file-input" accept="application/json,.json">' +
-        '<button type="button" class="btn small danger" id="resetBtn">Apagar progresso</button>' +
+        '<button type="button" class="btn small danger" id="resetBtn">Reiniciar progresso</button>' +
       '</div>' +
       '</section>';
 
@@ -1261,14 +1264,22 @@
       reader.readAsText(f);
     };
 
-    document.getElementById('resetBtn').onclick = function () {
-      if (!confirm('Apagar pontos e resultados de todos os exercícios?')) return;
-      store = { xp: 0, done: {}, theme: store.theme, exam: null };
-      save();
-      document.getElementById('xpTop').textContent = '0';
-      renderStats();
-      toast('Progresso apagado.');
-    };
+    document.getElementById('resetBtn').onclick = resetProgress;
+  }
+
+  function resetProgress() {
+    if (!confirm('Reiniciar o progresso? Isso apaga os pontos e os resultados de todos os exercícios.')) return;
+    stopExam();
+    game = null;
+    store = { xp: 0, done: {}, theme: store.theme, exam: null };
+    save();
+    var top = document.getElementById('xpTop');
+    if (top) top.textContent = '0';
+    currentView = 'home';
+    setNav('home');
+    renderHome();
+    toast('Progresso reiniciado.');
+    scrollTop();
   }
 
   /* ---------------- inicialização ---------------- */
