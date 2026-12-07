@@ -1211,16 +1211,16 @@
         '<div class="panel"><h3>Por trilha</h3>' + porTrilha + '</div>' +
         '<div class="panel"><h3>Por tipo de exercício</h3>' + porTipo + '</div>' +
       '</div>' +
-      '<div class="section-head" style="margin-top:40px"><h2>Exercício a exercício</h2>' +
-        '<span class="aside">' + feitos + ' concluídos</span></div>' +
-      '<table class="sheet-table"><thead><tr><th>#</th><th>Exercício</th><th>Estado</th><th>Nota</th></tr></thead>' +
-      '<tbody>' + lista + '</tbody></table>' +
       '<div class="tools-row">' +
         '<button type="button" class="btn small" id="exportBtn">Exportar progresso</button>' +
         '<button type="button" class="btn small" id="importBtn">Importar progresso</button>' +
         '<input type="file" id="importFile" class="file-input" accept="application/json,.json">' +
         '<button type="button" class="btn small danger" id="resetBtn">Reiniciar progresso</button>' +
       '</div>' +
+      '<div class="section-head" style="margin-top:40px"><h2>Exercício a exercício</h2>' +
+        '<span class="aside">' + feitos + ' concluídos</span></div>' +
+      '<table class="sheet-table"><thead><tr><th>#</th><th>Exercício</th><th>Estado</th><th>Nota</th></tr></thead>' +
+      '<tbody>' + lista + '</tbody></table>' +
       '</section>';
 
     document.getElementById('exportBtn').onclick = function () {
