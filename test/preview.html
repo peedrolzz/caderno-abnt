@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head><meta charset="utf-8"><title>Preview</title><link rel="stylesheet" href="../css/styles.css"></head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="masthead-top">
+      <a class="brand" href="#">Caderno <em>ABNT</em></a>
+      <nav class="nav" id="nav">
+        <button data-nav="home" class="active">Início</button>
+        <button data-nav="play">Exercícios</button>
+        <button data-nav="guide">Guia</button>
+        <button data-nav="stats">Progresso</button>
+      </nav>
+      <div class="masthead-tools">
+        <span class="points"><b id="xpTop">0</b> pontos</span>
+        <button id="themeBtn" class="themeBtn">Tema escuro</button>
+      </div>
+    </div>
+  </div>
+</header>
+<main id="app" class="wrap"></main>
+<footer class="foot"><span>Caderno ABNT</span><span class="sep">/</span><span>NBR 10520:2002 · NBR 6023:2018</span></footer>
+<script src="../js/data-guia.js"></script>
+<script src="../js/data-cit.js"></script>
+<script src="../js/data-ref.js"></script>
+<script src="../js/data-quiz.js"></script>
+<script src="../js/data-treino.js"></script>
+<script src="../js/data-extra.js"></script>
+<script src="../js/data.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/app.js"></script>
+<script>
+var h = location.hash.replace('#','');
+function q(s){ return document.querySelector(s); }
+function qa(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); }
+setTimeout(function(){
+  if(h === 'chooser' || h === 'exam'){
+    q('#nav [data-nav="play"]').click();
+    if(h === 'exam') q('[data-exam]').click();
+  } else if(h === 'ref'){
+    ABNTQ.goto('r01');
+    q('#answer').value = 'MEDEIROS, Martha. **Doidas e santas**. Porto Alegre: L&PM, 2008.';
+    q('#checkBtn').click();
+  } else if(h === 'refbad'){
+    ABNTQ.goto('r02');
+    q('#answer').value = 'LAKATOS, Eva Maria; MARCONI, Marina de Andrade. Fundamentos de metodologia científica. 5ª ed. São Paulo, Atlas, 2003';
+    q('#checkBtn').click();
+  } else if(h === 'quiz'){
+    ABNTQ.goto('q01');
+    q('.opt[data-i="1"]').click();
+  } else if(h === 'order'){
+    var ch = ABNTQ.goto('o01') && ABNTQ.game.list[0];
+    for(var i=0;i<ch.blocos.length;i++) q('.chip[data-chip="'+i+'"]').click();
+    q('#checkBtn').click();
+  } else if(h === 'gaps'){
+    ABNTQ.goto('l01');
+    var lg = ABNTQ.game.list[0];
+    Object.keys(lg.gaps).forEach(function(g){ q('.gap-select[data-g="'+g+'"]').value = lg.gaps[g].resp; });
+    q('#checkBtn').click();
+  } else if(h === 'errors'){
+    ABNTQ.goto('e01');
+    ABNTQ.game.list[0].segmentos.forEach(function(s,i){ if(s.erro) q('.seg[data-seg="'+i+'"]').click(); });
+    q('#checkBtn').click();
+  } else if(h === 'examres'){
+    q('#nav [data-nav="play"]').click();
+    q('[data-exam]').click();
+    qa('.exam-q').forEach(function(b){ b.querySelector('.opt').click(); });
+    q('#submitExam').click();
+  } else if(h === 'guide'){
+    q('#nav [data-nav="guide"]').click();
+    qa('.guide-entry')[1].querySelector('summary').click();
+  } else if(h === 'stats'){
+    q('#nav [data-nav="stats"]').click();
+  } else if(h === 'dark'){
+    q('#themeBtn').click();
+  } else if(h === 'darkgame'){
+    q('#themeBtn').click();
+    ABNTQ.goto('c09');
+    q('#answer').value = '(SANTOS, 2006 apud LÜDKE, 2001, p. 20)';
+    q('#checkBtn').click();
+  }
+}, 90);
+</script>
+</body>
+</html>

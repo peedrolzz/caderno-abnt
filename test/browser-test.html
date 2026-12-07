@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head><meta charset="utf-8"><title>Teste</title><link rel="stylesheet" href="../css/styles.css"></head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="masthead-top">
+      <a class="brand" href="#">Caderno <em>ABNT</em></a>
+      <nav class="nav" id="nav">
+        <button data-nav="home" class="active">Início</button>
+        <button data-nav="play">Exercícios</button>
+        <button data-nav="guide">Guia</button>
+        <button data-nav="stats">Progresso</button>
+      </nav>
+      <div class="masthead-tools">
+        <span class="points"><b id="xpTop">0</b> pontos</span>
+        <button id="themeBtn" class="themeBtn">Tema escuro</button>
+      </div>
+    </div>
+  </div>
+</header>
+<main id="app" class="wrap"></main>
+<pre id="out" style="padding:20px;white-space:pre-wrap;font-size:14px"></pre>
+<script src="../js/data-guia.js"></script>
+<script src="../js/data-cit.js"></script>
+<script src="../js/data-ref.js"></script>
+<script src="../js/data-quiz.js"></script>
+<script src="../js/data-treino.js"></script>
+<script src="../js/data-extra.js"></script>
+<script src="../js/data.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/app.js"></script>
+<script>
+var log = [];
+function t(nome, cond, extra){ log.push((cond ? 'PASS' : 'FAIL') + ' :: ' + nome + (extra ? ' :: ' + extra : '')); }
+function q(s){ return document.querySelector(s); }
+function qa(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); }
+function txt(){ return document.body.innerText; }
+function inclui(s){ return txt().toLowerCase().indexOf(s.toLowerCase()) >= 0; }
+
+try {
+  /* --- início --- */
+  t('home renderizou hero', !!q('.hero h1'));
+  t('home tem 4 trilhas + modos', qa('[data-start]').length === 4, 'trilhas: ' + qa('[data-start]').length);
+  t('home tem prova e guia', !!q('[data-exam]') && !!q('[data-guide]'));
+  t('XP no topo', q('#xpTop').textContent === '0', q('#xpTop').textContent);
+
+  /* --- referência de livro --- */
+  q('[data-start="referencias"]').click();
+  t('trilha de referências abriu', !!q('.sheet') && !!ABNTQ.game);
+  q('#quitBtn').click();
+  t('abriu referência de livro', ABNTQ.goto('r01') && !!q('#answer'));
+  t('desafio é r01', inclui('Doidas e santas'));
+  var ta = q('#answer');
+  ta.value = 'MEDEIROS, Martha. **Doidas e santas**. Porto Alegre: L&PM, 2008.';
+  q('#checkBtn').click();
+  t('feedback apareceu', !!q('.correction'));
+  t('modelo aceito = estrutura correta', inclui('Estrutura correta'), txt().slice(0, 180).replace(/\n/g, ' | '));
+  t('mostra resposta modelo', inclui('Resposta modelo'));
+  t('botão próximo existe', !!q('#nextBtn'));
+  q('#nextBtn').click();
+  t('fechou a rodada no resultado', inclui('Resultado da rodada'), txt().slice(0, 120));
+  q('#homeBtn').click();
+  t('voltou para o início', !!q('.hero h1'));
+
+  /* --- múltipla escolha --- */
+  q('[data-start="teoria"]').click();
+  t('quiz abriu com opções', qa('.opt').length === 4);
+  q('.opt[data-i="1"]').click();
+  t('quiz marcou correto', inclui('Resposta correta'), txt().slice(0, 160).replace(/\n/g, ' | '));
+  t('quiz mostra explicação', inclui('aspas duplas'));
+  q('#quitBtn').click();
+
+  /* --- rodada completa até o resultado --- */
+  q('[data-start="teoria"]').click();
+  var guard = 0;
+  while (window.ABNTQ.game && !window.ABNTQ.game.finished && guard++ < 40) {
+    var g = window.ABNTQ.game;
+    q('.opt[data-i="' + g.list[g.i].correta + '"]').click();
+    q('#nextBtn').click();
+  }
+  t('tela de resultado apareceu', inclui('Resultado da rodada'), qa('#nextBtn').length + '');
+  t('resultado tem nota', !!q('.grade'));
+  t('resultado tem tabela', !!q('.sheet-table'));
+  t('resultado tem botão refazer', !!q('#againBtn'));
+
+  /* --- ordenar --- */
+  t('abriu exercício de ordenar', ABNTQ.goto('o01') && qa('.slot').length === 5);
+  var ch = ABNTQ.game.list[0];
+  for (var i = 0; i < ch.blocos.length; i++) {
+    q('.chip[data-chip="' + i + '"]').click();
+  }
+  q('#checkBtn').click();
+  t('ordenar aceitou sequência correta', inclui('Sequência correta'), txt().slice(-240).replace(/\n/g, ' | '));
+
+  /* --- lacunas --- */
+  t('abriu exercício de pontuação', ABNTQ.goto('l01') && qa('.gap-select').length === 5);
+  var lg = ABNTQ.game.list[0];
+  Object.keys(lg.gaps).forEach(function (gid) {
+    q('.gap-select[data-g="' + gid + '"]').value = lg.gaps[gid].resp;
+  });
+  q('#checkBtn').click();
+  t('lacunas aceitou pontuação correta', inclui('Pontuação correta'), txt().slice(-240).replace(/\n/g, ' | '));
+
+  /* --- caça-erros --- */
+  t('abriu caça-erros', ABNTQ.goto('e01') && qa('.seg').length === 8);
+  var eg = ABNTQ.game.list[0];
+  eg.segmentos.forEach(function (s, idx) {
+    if (s.erro) q('.seg[data-seg="' + idx + '"]').click();
+  });
+  q('#checkBtn').click();
+  t('caça-erros aceitou marcações', inclui('Todos os erros encontrados'), txt().slice(-260).replace(/\n/g, ' | '));
+
+  /* --- prova rápida --- */
+  q('#quitBtn').click();
+  q('[data-exam]').click();
+  t('prova abriu com 10 questões', qa('.exam-q').length === 10, 'questões: ' + qa('.exam-q').length);
+  qa('.exam-q').forEach(function (bloco) {
+    bloco.querySelector('.opt').click();
+  });
+  q('#submitExam').click();
+  t('prova entregou e mostrou gabarito', inclui('Gabarito comentado'), txt().slice(0, 160).replace(/\n/g, ' | '));
+  t('prova mostrou nota', !!q('.grade'));
+  t('gabarito tem 10 linhas', qa('.sheet-table tbody tr').length === 10);
+
+  /* --- guia --- */
+  q('#nav [data-nav="guide"]').click();
+  t('guia abriu', qa('.guide-entry').length === 24, 'cartões: ' + qa('.guide-entry').length);
+  var det = qa('.guide-entry')[1];
+  det.querySelector('summary').click();
+  t('guia expande', det.hasAttribute('open'));
+
+  /* --- progresso --- */
+  q('#nav [data-nav="stats"]').click();
+  t('progresso abriu', inclui('Seu progresso'));
+  t('progresso registrou acertos', qa('.sheet-table tbody tr').length > 50);
+
+  /* --- tema --- */
+  t('tema inicial é claro', document.documentElement.dataset.theme === 'light');
+  q('#themeBtn').click();
+  t('tema alternou para escuro', document.documentElement.dataset.theme === 'dark');
+  q('#themeBtn').click();
+} catch (e) {
+  log.push('ERRO FATAL :: ' + e.message + ' :: ' + (e.stack || '').split('\n')[1]);
+}
+
+document.getElementById('out').textContent = 'TEST RESULTS\n' + log.join('\n') + '\nEND';
+document.title = 'DONE';
+</script>
+</body>
+</html>
